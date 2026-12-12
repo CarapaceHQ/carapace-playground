@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Action receipts · Carapace Playground</title>
+  <link rel="icon" href="/inspect/shield.png">
+  <link rel="stylesheet" href="/inspect/receipts.css">
+  <script type="module" src="/inspect/receipts.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <svg class="brand" viewBox="0 0 884 220" role="img" aria-label="Carapace">
+        <image x="3" y="9" width="202" height="202" href="/inspect/shield.png"/>
+        <g transform="translate(214 54)" fill="#142f40" fill-rule="evenodd">
+          <path d="M96 18 82 31C74 22 65 18 54 18 35 18 21 31 21 51S35 84 54 84C65 84 75 79 82 71L96 84C86 96 72 103 53 103 23 103 0 81 0 51S23 0 54 0C72 0 86 6 96 18Z"/>
+          <path id="carapace-a" transform="translate(102)" d="M5 35C14 28 26 24 40 24 61 24 73 34 73 56V101H54V92C49 99 41 103 29 103 11 103 1 93 1 80 1 65 12 57 33 57H53V55C53 45 47 40 35 40 26 40 18 43 12 48ZM53 70H35C25 70 21 73 21 79S26 89 34 89C43 89 50 84 53 77Z"/>
+          <path transform="translate(190)" d="M0 26H19V39C24 29 34 24 47 24V43C29 41 20 50 20 65V101H0Z"/>
+          <use href="#carapace-a" x="140"/>
+          <path transform="translate(330)" d="M0 26H19V36C25 28 34 24 45 24 67 24 83 40 83 63.5S67 103 45 103C34 103 26 99 20 92V129H0ZM19.5 63.5C19.5 77 28.5 86 41 86S62.5 77 62.5 63.5 53.5 41 41 41 19.5 50 19.5 63.5Z"/>
+          <use href="#carapace-a" x="319"/>
+          <path transform="translate(505)" d="M73 39 60 51C55 44 49 41 42 41 29 41 20 50 20 63.5S29 86 42 86C50 86 56 82 60 76L73 88C66 98 55 103 41 103 17 103 0 86 0 63.5S17 24 41 24C55 24 66 29 73 39Z"/>
+          <path transform="translate(583)" d="M77 70H20C22 81 31 87 44 87 52 87 59 84 65 78L75 90C68 98 57 103 43 103 17 103 0 86 0 63.5 0 41 17 24 40 24 62 24 78 40 78 64ZM20 57H59C58 47 50 39 40 39S22 46 20 57Z"/>
+        </g>
+      </svg>
+      <span class="divider"></span>
+      <span>Playground</span>
+      <span id="connection">Connecting…</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <div>
+        <h1>Action receipts</h1>
+        <p>Trace a request from observed events to a policy decision.</p>
+      </div>
+      <div class="runs">
+        <button data-run="normal" disabled>
+          <svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg>Run normal
+        </button>
+        <button data-run="suspicious" class="primary" disabled>
+          <svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg>Run suspicious
+        </button>
+        <small>Each run clears previous demo data.</small>
+      </div>
+    </div>
+
+    <noscript>Enable JavaScript to run the demo, or <a href="?format=json">read the receipts as JSON</a>.</noscript>
+    <div id="error" role="alert" hidden></div>
+    <div class="panel">
+      <section id="history" aria-label="Receipt history">
+        <div class="heading">
+          <h2>Requests <span id="count"></span></h2>
+          <button id="refresh" title="Refresh receipts" aria-label="Refresh receipts">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>
+          </button>
+        </div>
+        <input id="search" type="search" aria-label="Filter requests" placeholder="Filter by route, rule or action" hidden>
+        <div id="requests"></div>
+        <p id="none" hidden>No matching requests.</p>
+      </section>
+      <div id="empty" hidden>
+        <svg class="diagram" viewBox="0 0 320 90" aria-hidden="true">
+          <path d="M42 45h33c22 0 22-28 44-28h80c23 0 23 28 45 28h34M75 45c22 0 22 28 44 28h80c23 0 23-28 45-28M75 45h170"/>
+          <circle cx="160" cy="17" r="5"/><circle cx="160" cy="73" r="5"/><circle cx="160" cy="45" r="5"/>
+          <rect x="10" y="29" width="32" height="32" rx="8"/><path d="m23 39 6 6-6 6"/>
+          <rect x="278" y="25" width="32" height="40" rx="5"/><path d="M287 37h14m-14 8h14m-14 8h8"/>
+        </svg>
+        <h2>Inspect your first request</h2>
+        <p>Run normal to send one chat request, or run suspicious to see how five requests trigger multiple rules. Both use synthetic data on this server.</p>
+      </div>
+      <article id="detail" aria-label="Selected receipt" hidden>
+        <div class="heading">
+          <h2 id="route"></h2>
+          <button id="copy" title="Copy the selected receipt, including its network context">
+            <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16H3V3h12v1"/></svg>
+            Copy JSON
+          </button>
+        </div>
+        <dl id="decision">
+          <div><dt>Policy action</dt><dd id="action"></dd></div>
+          <div><dt>HTTP response</dt><dd id="http"></dd></div>
+          <div><dt>Risk score</dt><dd id="score"></dd></div>
+        </dl>
+        <p id="explain"></p>
+        <h3>Rule matches</h3>
+        <div id="rules"></div>
+        <p id="cap"></p>
+        <details id="trace">
+          <summary>Observed events <span id="event-count"></span></summary>
+          <ol id="events"></ol>
+        </details>
+        <details id="raw">
+          <summary>Receipt JSON</summary>
+          <p>Includes route, IP and user agent. Review before sharing. The receipt records the policy decision. HTTP status comes from the current browser run.</p>
+          <pre tabindex="0"></pre>
+        </details>
+      </article>
+    </div>
+    <footer>
+      <span>Up to 200 receipts in memory. Restarting clears them.</span>
+      <nav aria-label="Raw data">
+        <a href="/inspect/events">Events</a>
+        <a href="/inspect/summary">Summary</a>
+        <a href="?format=json">Receipts JSON</a>
+      </nav>
+    </footer>
+    <div class="sr-only" id="notice" role="status"></div>
+  </main>
+</body>
+</html>

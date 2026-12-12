@@ -1,5 +1,12 @@
 # carapace-playground
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/carapace-logo-v2-reverse.png">
+    <img src="assets/carapace-logo-v2.png" alt="Carapace" width="380">
+  </picture>
+</p>
+
 Local demo environment for watching Carapace telemetry, detections, and policy outcomes in a small reference app.
 
 Support Carapace on Patreon: <https://www.patreon.com/carapacehq>
@@ -31,7 +38,19 @@ The first local loop is implemented:
 
 ## Development
 
-The current pre-publish playground expects the Carapace package repos to be checked out as siblings:
+Use Git, Node.js 24.x, npm 11.x and an available local port 4421. Check versions with `git --version`, `node --version` and `npm --version`.
+
+The current pre-publication playground uses public source checkouts. Registry installation is not the verified distribution route for this candidate. From an empty working directory:
+
+```bash
+git clone https://github.com/CarapaceHQ/carapace-js.git
+git clone https://github.com/CarapaceHQ/carapace-detection-rules.git
+git clone https://github.com/CarapaceHQ/carapace-playground.git
+cd carapace-playground
+npm install
+```
+
+Keep the package repos as siblings:
 
 ```text
 workspace/
@@ -40,33 +59,47 @@ workspace/
   carapace-playground/
 ```
 
-Install the local package links from `carapace-playground`:
-
-```bash
-npm install
-```
-
 Start the demo API:
 
 ```bash
 npm run dev
 ```
 
-Then drive the two first-slice traffic patterns:
+Leave the server running and open [Action receipts](http://127.0.0.1:4421/inspect/receipts). The demo binds to `127.0.0.1`. It runs locally with synthetic data and needs no account, credentials or model.
+
+1. Choose **Run normal**. The chat returns HTTP 200 with policy `allow`, score 0 and no rule matches.
+2. Choose **Run suspicious**. Select the admin request to see the application return HTTP 401 while Carapace recommends `log`. Select the last chat to see the middleware return HTTP 429 with policy `block`.
+3. Expand a rule to see its triggering event, flags and suggested action. Source and endpoint rules contribute 20 points each. The prompt pattern contributes 80 and recommends a block. The total of 120 is capped at 100.
+4. Expand **Observed events** or **Receipt JSON** for the underlying evidence. **Copy JSON** includes the route, IP and user agent. Review these fields before sharing.
+
+Each run resets the shared demo history and velocity counters. Copy any evidence you need first. Run one scenario at a time. If another client resets the demo mid-run, the scenario stops. Retry once the other client finishes. Refresh the request list to inspect traffic from another client. Only the page that ran a scenario can display its actual HTTP responses. After a reload, those responses are unknown.
+
+### Terminal alternative
+
+In a second terminal in the same `carapace-playground` directory, run:
 
 ```bash
 npm run scenario:normal
 npm run scenario:suspicious
 ```
 
-The demo exposes:
+The commands print one line per request plus the final rule evidence. For the original structured output, run `npm run --silent scenario:normal -- --json` or `npm run --silent scenario:suspicious -- --json`. JSON includes the demo response payload and headers.
 
-- `GET /inspect/events` for raw emitted telemetry
-- `GET /inspect/summary` for score, flags, reasons, event counts, and the latest receipt
-- `GET /inspect/receipts` for agent action receipts
+### JSON endpoints
 
-The suspicious scenario intentionally stacks multiple rule hits so operators can see why the recommendation escalates from benign traffic to blocking behavior.
-The receipt output is the copyable evidence artifact for that decision.
+- [`GET /inspect/events`](http://127.0.0.1:4421/inspect/events) for emitted telemetry
+- [`GET /inspect/summary`](http://127.0.0.1:4421/inspect/summary) for score, flags, reasons, event counts, and the latest receipt
+- [`GET /inspect/receipts?format=json`](http://127.0.0.1:4421/inspect/receipts?format=json) for agent action receipts. `GET /inspect/receipts` still returns JSON to API clients by default. Browsers requesting HTML get the interactive view.
+
+Reading these endpoints leaves the evidence and counters unchanged. Stop the server with Ctrl+C.
+
+The demo accepts JSON bodies up to 64 KiB. Invalid JSON returns HTTP 400 and larger bodies return HTTP 413. A reset changes the `X-Carapace-Run` header. The bundled scenarios send it back on subsequent requests, and stale requests return HTTP 409. This check detects interrupted runs. All clients still share one local history.
+
+## Current Receipt Limits
+
+This legacy demo enforces a pre-dispatch `block` with HTTP 429; it has no shadow-mode option. `rate_limit` is a policy label and does not itself delay or throttle requests. The legacy receipt always sets `policy.applied` to `true`; that field is not independent host confirmation. Receipts do not record the actual execution outcome or implement the revised `carapace.receipt.v0.1` profile.
+
+Events and receipts are held in separate in-memory stores of up to 200 records each. Restarting the demo or calling `POST /inspect/reset` clears both stores and the demo velocity tracker. Request-supplied network attributes do not establish identity. Rule hits and scores do not prove malicious intent or comprehensive protection.
 
 ## Local Package Links
 
@@ -77,11 +110,7 @@ The playground consumes the first Carapace packages through local `file:` depend
 
 That keeps the demo close to the real install path while avoiding a publish requirement during release-candidate work.
 
-Before package publication, the same flow should be smoke-tested against packed tarballs in a fresh local app from `carapace-steering`:
-
-```bash
-./scripts/verify-packed-install.sh
-```
+Maintainer release checks separately exercise packed tarballs in a fresh application. That package check is distinct from this public sibling-checkout quick start and is not a prerequisite for running the demo.
 
 ## License
 

@@ -16,7 +16,7 @@ It proves this loop:
 npm run dev
 ```
 
-The demo API listens on `http://127.0.0.1:4421` by default.
+The demo API listens on `http://127.0.0.1:4421` by default. Run both scenarios from [Action receipts](http://127.0.0.1:4421/inspect/receipts) or use the commands below in a second terminal. Each scenario clears the previous run. Append `-- --json` for full structured CLI output.
 
 ## Run Normal Traffic
 
@@ -46,4 +46,5 @@ Expected result:
 
 - `GET /inspect/events`: raw event stream
 - `GET /inspect/summary`: event counts and latest policy decision
+- `GET /inspect/receipts?format=json`: current receipts, oldest first
 - `POST /inspect/reset`: clear local demo state
