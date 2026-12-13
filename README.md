@@ -114,4 +114,8 @@ Maintainer release checks separately exercise packed tarballs in a fresh applica
 
 ## License
 
-Apache-2.0
+The original demo application, scripts and documentation in this repository are licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`).
+
+**Brand assets.** Carapace reserves all rights in its original shield, logos, wordmarks and other brand artwork. The Apache grant excludes these assets. Use your own branding for a fork. Section 6 of the license explains how you may identify the origin of the software.
+
+Third-party materials retain their own terms. See [contribution guidance](CONTRIBUTING.md) before submitting changes.
